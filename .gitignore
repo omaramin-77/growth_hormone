@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------------------
+# Whitelist. Nothing is committed unless it is re-included below, so anything
+# new that lands in the working tree stays out of the repository by default.
+# ---------------------------------------------------------------------------
+/*
+
+!/.gitignore
+!/README.md
+!/config.yaml
+!/pyproject.toml
+!/uv.lock
+!/.python-version
+
+!/src/
+!/scripts/
+!/tests/
+
+# ---------------------------------------------------------------------------
+# scripts/ — manuscript tooling is not part of the analysis.
+# ---------------------------------------------------------------------------
+/scripts/.gitkeep
+/scripts/00_doc_evidence.py
+/scripts/02_docs_mics.py
+/scripts/08_verify_claims.py
+/scripts/13_manuscript_to_latex.py
+/scripts/17_paper_tables.py
+/scripts/18_verify_paper.py
+/scripts/19_build_bibliography.py
+/scripts/bib_lookup.py
+
+/tests/test_claims.py
+/tests/test_paper.py
+
+# ---------------------------------------------------------------------------
+# Survey microdata, anywhere in the tree. The DHS and MICS licences forbid
+# redistributing it.
+# ---------------------------------------------------------------------------
+*.dta
+*.sav
+*.SAV
+*.zip
+*.ZIP
+*.parquet
+
+# ---------------------------------------------------------------------------
+# Python, tooling, editors
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+.ipynb_checkpoints/
+build/
+dist/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

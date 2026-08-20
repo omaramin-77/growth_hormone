@@ -1,0 +1,424 @@
+# =====================================================================
+# growthref project configuration
+#
+# This file is the single source of truth for randomness and paths.
+# Every random operation in this project draws its seed from `seed` below.
+# There are no hard-coded seeds anywhere in the code.
+# =====================================================================
+
+# Global random seed. Every RNG (numpy, scikit-learn, lightgbm, ngboost,
+# train/test splits, bootstraps) is seeded from this value.
+seed: 20260808
+
+# ---------------------------------------------------------------------
+# Paths (relative to the repository root).
+#   raw is READ ONLY and is never mutated.
+# ---------------------------------------------------------------------
+paths:
+  data_raw: data/raw
+  data_extracted: data/extracted
+  data_interim: data/interim
+  data_processed: data/processed
+  docs: docs
+  outputs: outputs
+  manifests: outputs/manifests
+  tables: outputs/tables
+  figures: outputs/figures
+  models: outputs/models
+
+# ---------------------------------------------------------------------
+# Quantile (tau) grid: 0.01 .. 0.99 in steps of 0.01 (99 quantiles).
+# Used by the quantile-regression baselines (Phase 3) and the
+# distributional model (Phase 4).
+# ---------------------------------------------------------------------
+tau_grid:
+  start: 0.01
+  stop: 0.99
+  step: 0.01
+
+# =====================================================================
+# LOCKED study-design decisions (docs/decisions/DECISIONS.md + FINAL_* tables).
+# Encoded from the decision stage; verified by scripts/00f_verify_decisions.py.
+# These are PRE-REGISTERED: changing any value after modelling is a protocol
+# deviation and must be reported as one (DECISIONS.md sec 4).
+# =====================================================================
+
+train_surveys:  # 36 DHS survey codes, decision=TRAIN (FINAL_SURVEY_ASSIGNMENT_DHS.csv)
+  - AM72
+  - BJ71
+  - BF81
+  - BD81
+  - BO51
+  - CM71
+  - DR61
+  - EG61
+  - ET8A
+  - GH8C
+  - GN71
+  - GU71
+  - HN62
+  - HT71
+  - IA7E
+  - JO81
+  - KE8C
+  - KH82
+  - MD81
+  - ML8A
+  - MM71
+  - MZ81
+  - MW81
+  - NG8B
+  - NP82
+  - PK71
+  - PE6I
+  - RW91
+  - SN8S
+  - SL7A
+  - TJ81
+  - TL71
+  - TR71
+  - TZ82
+  - ZM81
+  - ZW72
+
+external_test_surveys:  # 39 MICS survey folders, decision=EXTERNAL_TEST (FINAL_SURVEY_ASSIGNMENT_MICS.csv)
+  - AFG_2022_MICS6_v01_M
+  - AZE_2023_MICS6_v01_M
+  - CAF_2018_MICS6_v01_M
+  - COD_2017_MICS6_v01_M
+  - COM_2022_MICS6_v01_M
+  - CRI_2018_MICS6_v01_M
+  - CUB_2019_MICS6_v01_M
+  - DZA_2018_MICS6_v01_M
+  - FJI_2021_MICS6_v01_M
+  - GEO_2018_MICS6_v01_M
+  - GMB_2018_MICS6_v01_M
+  - GNB_2018_MICS6_v01_M
+  - GUY_2019_MICS6_v01_M
+  - IRQ_2018_MICS6_v01_M
+  - KAZ_2024_MICS7_v01_M
+  - KGZ_2023_MICS6_v01_M
+  - KIR_2018_MICS6_v01_M
+  - LAO_2023_MICS6_v01_M
+  - LSO_2018_MICS6_v01_M
+  - MKD_2018_MICS6_v01_M
+  - MNE_2018_MICS6_v01_M
+  - MNG_2018_MICS6_v01_M
+  - PSE_2019_MICS6_v01_M
+  - SRB_2019_MICS6_v01_M
+  - STP_2019_MICS6_v01_M
+  - SUR_2018_MICS6_v01_M
+  - SWZ_2021_MICS6_v01_M
+  - TCA_2019_MICS6_v01_M
+  - TCD_2019_MICS6_v01_M
+  - TGO_2017_MICS6_v01_M
+  - THA_2022_MICS6_v01_M
+  - TKM_2024_MICS7_v01_M
+  - TON_2024_MICS7_v01_M
+  - TUN_2018_MICS6_v01_M
+  - TUV_2019_MICS6_v01_M
+  - VUT_2023_MICS6_v01_M
+  - WSM_2019_MICS6_v01_M
+  - XKX_2019_MICS6_v01_M
+  - YEM_2022_MICS6_v01_M
+
+# Every excluded survey (both programmes) with its reason. 8 DHS + 35 MICS = 43.
+# With train (36) + external (39) this accounts for all 44 DHS + 74 MICS = 118 surveys.
+excluded_surveys:
+  - survey: CO72
+    programme: DHS
+    reason: "hard: anthropometry genuinely absent (not measured)"
+  - survey: DR6A
+    programme: DHS
+    reason: "hard rule: duplicate recode group, DR61 retained (n 3187 vs 777)"
+  - survey: ID71
+    programme: DHS
+    reason: "hard: anthropometry genuinely absent"
+  - survey: KK42
+    programme: DHS
+    reason: "hard rule 5: KAZ gap 25y > 8y -> country to MICS external"
+  - survey: KY61
+    programme: DHS
+    reason: "hard rule 5: KGZ gap to most-recent national MICS (2023) = 11y > 8y"
+  - survey: MA43
+    programme: DHS
+    reason: "judgment: pre-2008 fieldwork cutoff (2003)"
+  - survey: PH82
+    programme: DHS
+    reason: "hard: anthropometry genuinely absent"
+  - survey: PG71
+    programme: DHS
+    reason: "judgment: Myers height 35.8 (worst in package) + zero maternal height + 57% anthro missing"
+  - survey: "ARG_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "judgment: REDUCED covariate set incomplete (urban/rural absent)"
+  - survey: "BEN_2021_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "BGD_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "BGD_2025_MICS7_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "BLR_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "DOM_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "GHA_2017_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "HND_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "JAM_2022_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "KGZ_2018_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 3: superseded by more recent national round"
+  - survey: "LAO_2017_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 3: superseded by more recent national round"
+  - survey: "MDG_2018_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "MKD(Roma Settlements)_2018_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "MNE(Roma Settlements)_2018_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "MWI_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "NGA_2021_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "NPL_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "NPL_2024_MICS7_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "NRU_2023_MICS6_v01_M"
+    programme: MICS
+    reason: "judgment: REDUCED covariate set incomplete (urban/rural absent)"
+  - survey: "PAK(Balochistan)_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "PAK(Khyber Pakhtunkhwa)_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "PAK(Punjab)_2017_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "PAK(Sindh)_2018_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "QAT_2023_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "SLE_2017_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+  - survey: "SRB(Roma Settlements)_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "THA_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 3: superseded by more recent national round"
+  - survey: "TKM_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 3: superseded by more recent national round"
+  - survey: "TON_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 3: superseded by more recent national round"
+  - survey: "TTO_2022_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "TUN_2023_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "UZB_2021_MICS6_v01_M"
+    programme: MICS
+    reason: "judgment: REDUCED covariate set incomplete (covariates present but values missing — unresolved)"
+  - survey: "VNM_2020_MICS6_v01_M"
+    programme: MICS
+    reason: "hard: no anthropometry module"
+  - survey: "XKX(Roma, Ashkali, and Egyptian Communities)_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 4: special/subnational population"
+  - survey: "ZWE_2019_MICS6_v01_M"
+    programme: MICS
+    reason: "hard rule 2: country assigned to DHS training"
+
+# Covariate tiers (FINAL_COVARIATE_DECISIONS.csv; DECISIONS.md sec 3).
+covariates:
+  tier_a: [child_age_months, child_sex, country_iso3, mother_height_cm]  # structural/biological
+  tier_b: [wealth_score, wealth_quintile, mother_edu_level3, urban_rural, region, birth_order]  # environmental
+  # mother_edu_level3 REPLACES the originally pre-registered mother_edu_years, which cannot be
+  # built: single-year education exists in 36/36 DHS surveys and 0/39 MICS surveys, and MICS
+  # welevel uses 38 distinct coding schemes across 39 surveys. mother_edu_level3 (0 = up to
+  # primary, 1 = secondary, 2 = higher) is the coarsest scale every survey can express;
+  # mother_edu_level4 is the pre-specified sensitivity (S10). PROTOCOL DEVIATION — DEVIATIONS D9.
+  tier_c_sensitivity: [water_source, sanitation_type, size_at_birth, birth_weight_kg]  # sensitivity only
+  excluded: [months_breastfed, mother_weight_kg]  # excluded (JUDGMENT)
+
+# =====================================================================
+# FROZEN ANALYSIS SPECIFICATIONS (Phase 5 lock; docs/FINAL_DECISIONS.md)
+# The model_variants block below is the ORIGINAL pre-registered one and is retained verbatim for
+# provenance. It is NOT what the analysis fits: see analysis_specifications.
+# =====================================================================
+analysis_specifications:
+  # --- transportable: evaluated out-of-country and on the external MICS programme ---
+  WHO:    []                                              # fixed WHO-2006 standard, not fitted
+  POOLED: [child_age_months, child_sex]                   # fitted, age+sex only
+  COND:   [child_age_months, child_sex, wealth_quintile, urban_rural, mother_edu_level2]
+  # --- DHS-internal: contain country identity and/or maternal height, so they cannot be
+  #     transported. Used only for the constitutional-vs-environmental decomposition (S1). ---
+  C_A:    [child_age_months, child_sex, country_iso3, mother_height_cm]
+  C_AB:   [child_age_months, child_sex, country_iso3, mother_height_cm, wealth_quintile, region, urban_rural, mother_edu_level2]
+
+# Why country_iso3, region and wealth_score are absent from COND: they are identifiers or
+# within-country scalings, not transportable measurements. On held-out countries, retaining them
+# is worse on both proper scoring rules (CRPS 3.151 against 2.835, pinball 1.268 against 1.148)
+# and displaces the reference median by up to 4.51 cm, moving the conditional score by more than
+# a quarter of a standard deviation for 92.3% of children (FINAL_DECISIONS.md D-A).
+# An earlier version of this comment cited a cHAZ SD of 7.41 for the non-transportable set. That
+# figure was an artefact of the cHAZ interpolation defect corrected in DEVIATIONS D19, not a
+# property of the covariate set; the corrected SD is 1.027. Withdrawn -- see DEVIATIONS D21.
+transportable_specifications: [WHO, POOLED, COND]
+dhs_internal_specifications: [C_A, C_AB]
+
+# Frozen learner configuration. Chosen on DHS training data only (DEVIATIONS D18).
+model_config:
+  learner: lightgbm_quantile_regression
+  n_estimators: 300
+  num_leaves: 31
+  learning_rate: 0.05
+  min_child_samples: 500
+  who_offset: false
+  tau_grid: [0.010, 0.020, 0.030, 0.050, 0.075, 0.100, 0.150, 0.200, 0.250, 0.300, 0.350, 0.400, 0.450, 0.500, 0.550, 0.600, 0.650, 0.700, 0.750, 0.800, 0.850, 0.900, 0.925, 0.950, 0.970, 0.980, 0.990]
+  chaz_interpolation: linear_in_z_with_linear_tail_extrapolation
+  rearrangement: sort_within_row
+
+# Model variants. FULL/REDUCED are the model variants; C_A and C_AB are the two conditional
+# references whose GAP is the normalising-disadvantage effect (DECISIONS.md sec 3, sensitivity S1).
+model_variants:
+  FULL:    [child_age_months, child_sex, country_iso3, mother_height_cm, wealth_score, wealth_quintile, mother_edu_level3, urban_rural, region, birth_order]  # tier_a + tier_b
+  REDUCED: [child_age_months, child_sex, country_iso3, wealth_score, wealth_quintile, mother_edu_level3, urban_rural, region, birth_order]  # FULL minus mother_height_cm (and mother_weight_kg, already excluded)
+  C_A:     [child_age_months, child_sex, country_iso3, mother_height_cm]  # tier_a only
+  C_AB:    [child_age_months, child_sex, country_iso3, mother_height_cm, wealth_score, wealth_quintile, mother_edu_level3, urban_rural, region, birth_order]  # tier_a + tier_b (same members as FULL; different comparison)
+
+# Pre-registered thresholds (DECISIONS.md sec 4). Changing any later = reported protocol deviation.
+thresholds:
+  min_survey_year: 2008                       # sole reason MA43 (2003) excluded
+  min_usable_haz_n: 250                       # excludes none; TCA n=272 closest
+  flag_haz: [-6, 6]                           # WHO-2006 (quality_criteria.md sec 1)
+  flag_waz: [-6, 5]                           # asymmetric -- NOT +/-6
+  flag_whz: [-5, 5]                           # WHZ upper +5 (MR16 source-typo corrected)
+  reclass_cutpoint: -2.0
+  reclass_sensitivity_cutpoints: [-1.5, -2.5]
+  haz_sd_sensitivity_exclude: 2.0             # S2 only
+  myers_height_sensitivity_exclude: 20        # S2 only
+  pct_flagged_sensitivity_exclude: 10         # S2 only (percent)
+  mother_height_cm_bounds: [120, 200]         # Phase-2 cleaning bound (study protocol, Phase 2 step 6)
+
+# Scalar locked decisions (see docs/variable_notes.md 'Locked design decisions').
+age_variable: hw1                             # NOT b19 (absent 10/44 DHS surveys)
+zscore_source: recompute_from_raw            # never hw70 directly, never MICS HAZ2 directly
+mics_zscore_reference_var: HAZ2              # WHO-2006; unsuffixed HAZ is NCHS -- never use it
+full_infeasible_surveys: [SN8S]              # v438 100% missing -> REDUCED-only
+wash_required: false                         # dropped from required set; recovers BO51 (v116 100% missing)
+
+# Pre-registered sensitivity analyses (DECISIONS.md sec 5), each with the parameter it varies.
+sensitivity_analyses:
+  S1:
+    description: "C-A vs C-AB decomposition (the normalising-disadvantage effect). PRIMARY, not optional."
+    varies: "conditional reference: tier_a-only vs tier_a+tier_b"
+  S2:
+    description: "Exclude low-quality surveys (drops EG61, TL71, KH82, TR71)."
+    varies: "haz_sd>=2.0, myers_height>=20, pct_flagged>=10"
+  S3:
+    description: "Reinstate MA43 and PG71 with z recomputed from raw."
+    varies: "survey set: + MA43, PG71"
+  S4:
+    description: "Assign KGZ via KGZ_2018 (gap 6y, rule 5 does not fire) -> KGZ to DHS training."
+    varies: "KGZ anchor round / assignment"
+  S5:
+    description: "Reclassification at -1.5 and -2.5."
+    varies: "reclass_cutpoint"
+  S6:
+    description: "Survey-level reweighting or capping India's ~49% contribution."
+    varies: "training-sample weighting for IA7E"
+  S7:
+    description: "Restrict external test to the 29 surveys with >= 2,000 children."
+    varies: "external_test min n"
+  S8:
+    description: "De jure (MICS) vs de facto (DHS) population definition."
+    varies: "population-definition difference (report only)"
+  # --- Added during implementation. NOT pre-registered; labelled as post-hoc throughout. ---
+  S9:
+    description: >-
+      Anthropometric reproduction exceptions. Four surveys do not reproduce their own programme's
+      stored z-scores at the gate threshold, for THREE DISTINCT reasons that S9 keeps separate
+      rather than pooling into one "failure" category (DEVIATIONS D7, D13).
+    varies: "survey set; length/height basis for ML8A + MW81"
+    preregistered: false
+    surveys:
+      - survey: ML8A
+        programme: DHS
+        cause: "DHS's own hw70 follows no length/height adjustment (agreement 99.4% vs 47.5% under the WHO/hw15 convention)"
+        primary_analysis: "keep, computed on the standard-compliant WHO/hw15 convention"
+        s9_variant: "exclude; and recompute on the no-adjustment basis its own pipeline used"
+      - survey: MW81
+        programme: DHS
+        cause: "DHS's own hw70 treats all measurements as recumbent length (agreement 95.5% vs 48.1%)"
+        primary_analysis: "keep, computed on the standard-compliant WHO/hw15 convention"
+        s9_variant: "exclude; and recompute on the all-lying basis its own pipeline used"
+      - survey: CUB_2019_MICS6_v01_M
+        programme: MICS
+        cause: "197 children measured in a month other than the interview month; stored z uses the measurement date, CAGED uses the interview date"
+        primary_analysis: "keep, computed on CAGED (the basis MICS used in 37/39 surveys)"
+        s9_variant: "exclude only. The measurement-month correction is NOT reinstated: applied uniformly it takes the gate from 37/39 to 16/39 (D13)"
+      - survey: IRQ_2018_MICS6_v01_M
+        programme: MICS
+        cause: "stored z uses an age ~16-22 days younger than CAGED; sub-monthly and unrecoverable because CDOB is month-precision"
+        primary_analysis: "keep, computed on CAGED; implies a systematic ~-0.21 z offset vs the survey's own values"
+        s9_variant: "exclude only. No survey-specific age adjustment is fitted"
+    no_tuning_statement: >-
+      No survey-specific parameter is fitted or tuned in either the primary analysis or S9. Both
+      programmes' z-scores are recomputed by one engine, on one convention, for every survey. S9
+      removes surveys; it never re-fits them.
+  S10:
+    description: "Maternal education on the 3-level scale instead of the 2-level primary scale (FINAL_DECISIONS D-B)."
+    varies: "mother_edu_level3 in place of mother_edu_level2"
+    preregistered: false
+  S11:
+    description: "DHS-internal country-indexed specification, to quantify how much of the within-DHS fit is country identity rather than transportable context (FINAL_DECISIONS D-A)."
+    varies: "adds country_iso3, region, wealth_score; DHS random split only"
+    preregistered: false
+  S12:
+    description: "Add birth order to the principal conditional model, on the 33 external surveys that support it (FINAL_DECISIONS D-C)."
+    varies: "birth_order in COND; external set restricted to 33 surveys"
+    preregistered: false
+  S13:
+    description: "Exclude the 12 MICS surveys without a usable PSU/stratum, whose intervals are not design-based (FINAL_DECISIONS D-E)."
+    varies: "external survey set"
+    preregistered: false
+
+# ------------------------------------------------------------------------------------------
+# Uncertainty quantification (Phase 9). Added after the model freeze; touches no fitted
+# quantity. The bootstrap unit is the country, which is the level at which both validation
+# designs operate: leave-one-country-out holds out whole countries, and the external test is
+# a set of countries from a different survey programme. Resampling children or clusters would
+# understate the variance that matters, which is variance across populations.
+# ------------------------------------------------------------------------------------------
+uncertainty:
+  n_bootstrap: 2000            # percentile intervals; 2000 draws give a stable 2.5/97.5 pair
+  ci_level: 0.95
+  bootstrap_unit: country
+  reconstruction_tolerance: 1.0e-09   # pooled estimate must be rebuildable from country rows
